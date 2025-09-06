@@ -1,5 +1,4 @@
 local class = reload("class")
-local ifFunction = reload("ifFunction")
 local clone = reload("table.opt.clone")
 local source = reload("table.opt.source")
 local default = reload("table.default.table")
