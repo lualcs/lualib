@@ -1,0 +1,86 @@
+local class = reload("class")
+local ifFunction = reload("ifFunction")
+local clone = reload("table.opt.clone")
+local source = reload("table.opt.source")
+local default = reload("table.default.table")
+local cowork = reload("thread.work")
+local cofork = reload("thread.fork")
+local objecs = reload("global.objecs")
+
+---@class super.basic @super.basic类
+local this = class()
+
+---构造函数
+function this:ctor()
+    ---信号表信息<函数名字,对象列表>
+    ---@type table<string,any[]>
+    self._signals = default({}, true)
+    objecs[self] = true
+end
+
+---初始数据
+function this:init()
+end
+
+---启动对象
+function this:launch()
+end
+
+--数据清空
+function this:clear()
+end
+
+--垃圾回收
+function this:gcback()
+    objecs[self] = nil
+end
+
+---数据拷贝
+function this:clone()
+    return clone(self)
+end
+
+---数据还原
+---@param data table @还原数据
+function this:source(data)
+    return source(self, data)
+end
+
+---异步调用
+function this:async(func, arg)
+    local co = cowork()
+    arg.co = co
+    co(func, self, arg)
+end
+
+---等待恢复
+function this:await(...)
+    return coroutine.yield(...)
+end
+
+---异步回调
+function this:coback(arg, ...)
+    return arg.co(...)
+end
+
+---延迟调用
+function this:codelay(arg, ms)
+    local delay = reload("timer.delayms")
+    delay(self, arg, ms)
+    self:await()
+end
+
+---协程结束
+function this:coexit(arg)
+end
+
+---回收协程
+function this:cofork(arg)
+    cofork(arg.co)
+    arg.co = nil
+end
+
+function this:reload()
+end
+
+return this
