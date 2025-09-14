@@ -18,7 +18,7 @@ local status = {
 function this:ctor(kind)
     super.ctor(self)
     self:clear(kind)
-    self:int()
+    self:init()
 end
 
 function this:init()
