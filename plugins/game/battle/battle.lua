@@ -1,6 +1,5 @@
 local class = reload("class")
-local seed = reload("random.seed")
-local randLCG = reload("randLCG")
+local randomLcg = reload("random.lcg")
 local super = reload("super.basic")
 local movie = reload("battle.movie")
 local timer = reload("single.timer")
@@ -8,64 +7,48 @@ local battles = reload("global.battles")
 ---@class cross_battle
 local this = class(super)
 
-local status = {
-    init = "init",
-    trun = "trun",
-    over = "over"
-}
-
----@param kind string @战斗类型
-function this:ctor(kind)
-    super.ctor(self)
-    self:clear(kind)
-    self:init()
-end
-
-function this:init()
-    self.id = battles.id + 1
-    battles.id = self.id
-    battles.map[self.id] = self
-end
-
 ---对象释放
 function this:gcback()
-    battles.map[self.id] = nil
+    local arg = self.arg
+    arg.battle = nil
+    battles.map[arg.id] = nil
 end
 
-function this:launch(cfg)
+---创建战斗数据
+function this:create(arg)
+    arg.acamp = {} --a阵营 pvp:发起者 pve:玩家
+    arg.bcamp = {} --b阵营 pvp:接收方 pve:怪物
+    ---记录战斗
+    arg.batid = battles.id + 1
+    battles.id = arg.batid
+    battles.map[arg.batid] = arg
+end
+
+---删除战斗数据
+function this:delete(arg)
+    battles.map[arg.batid] = nil
+end
+
+---构造函数
+function this:ctor()
+    super.ctor(self)
+end
+
+function this:launch(arg)
     super.launch(self)
-    local tid, node = timer:appendEver(cfg.loopMS or 3, self.loop, self, cfg)
-    self._tid = tid
-    self._tnode = node
+    self:async(self.process, arg)
 end
 
-function this:clear(kind)
-    ---战斗类型 pve|pvp
-    self._kind = kind
-    ---a阵营 pve-玩家方 pvp-发起阵营
-    ---@type any[]
-    self._acamp = {}
-    ---b阵营 pve-怪物方 pvp-被挑战阵营
-    ---@type any[]
-    self._bcamp = {}
-    ---战斗状态处理
-    self._status = status.init
-    self._sfunc = {
-        init = self.init, ---战斗初始化
-        trun = self.trun, ---战斗回合中
-        over = self.over  ---战斗结束
-    }
+function this:joinACamp(arg, obj)
+    table.insert(arg.acamp, obj)
+end
 
-    ---战斗组件对象
-    self._movie = movie.new(self)
-
-    ---战斗随机对象
-    self._iseed = seed()
-    self._orand = randLCG.new(self._iseed)
+function this:joinBCamp(arg, obj)
+    table.insert(arg.bcamp, obj)
 end
 
 ---遍历所有对象
-function this:forCombatant(callback, that, ...)
+function this:for2Camp(callback, that, ...)
     for sort, obj in ipairs(self._acamp) do
         callback(that, true, sort, obj, ...)
     end
@@ -75,7 +58,7 @@ function this:forCombatant(callback, that, ...)
 end
 
 ---遍历a阵营对象
-function this:forAttackCamp(callback, that, ...)
+function this:forACamp(callback, that, ...)
     for sort, obj in ipairs(self._acamp) do
         callback(that, true, sort, obj, ...)
     end
@@ -88,31 +71,22 @@ function this:forBCamp(callback, that, ...)
     end
 end
 
----战斗回合循环处理
-function this:loop(cfg)
-    local keyStatus = self._status
-    local callback = self._sfunc[keyStatus]
-    assert(callback, "invalid status")
-    callback(self, cfg)
+---战斗处理过程
+function this:process(arg)
+    ---战斗初始处理
+    self:infInit(arg)
+    ---广播战斗开始
+    self:msgStart(arg)
+    ---战斗循环处理
+    arg.round = 0
+    while arg.round <= arg.maxRound do
+        arg.round = arg.round + 1
+    end
 end
 
----战斗初始化处理
-function this:init(cfg)
-    ---计算A阵营平均等级
-    ---计算B阵营平均等级
-end
-
-function this:trun(cfg)
-    self._movie:trun(cfg)
-end
-
-function this:over(cfg)
-    ---删除定时
-    local tnode = self._tnode
-    timer:removeFirst(tnode)
-    self._tid = nil
-    self._tnode = nil
-    ---战斗结算
-end
+---@class round_battle_info 回合战斗信息
+---@field kind  number @战斗类型
+---@field rcnt  number @最大回合
+---@field rsec  number @回合间隔
 
 return this
