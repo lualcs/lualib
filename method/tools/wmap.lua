@@ -1,10 +1,7 @@
+local weak = reload("tools.weak")
 return function ()
-    ---返回一个弱表对象
-    return setmetatable({
-            id = 0,
-            map = {}
-        },
-        {
-            __mode = "k"
-        })
+    return {
+        id = 0,
+        map = weak()
+    }
 end

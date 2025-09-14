@@ -20,6 +20,8 @@ function this:ctor(seed)
     if seed >= m then
         error("seed not 0~2147483646")
     end
+    self._star = seed ---初始种子
+    self._nums = 0    ---随机次数
     self._seed = seed
 end
 
@@ -30,6 +32,7 @@ end
 function this:rand(min, max)
     -- 更新种子 (LCG核心算法)
     self._seed = (a * self._seed + c) % m
+    self._nums = self._nums + 1
     local value = self._seed
 
     -- 参数类型处理
