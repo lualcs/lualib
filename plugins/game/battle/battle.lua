@@ -19,6 +19,9 @@ end
 
 ---创建战斗数据
 function this:create(arg)
+    arg.bt = self
+    arg.maxRound = arg.maxRound or 30
+    arg.roundSec = arg.maxRound or 120
     arg.acamp = {} --a阵营 pvp:发起者 pve:玩家
     arg.bcamp = {} --b阵营 pvp:接收方 pve:怪物
     ---记录战斗
