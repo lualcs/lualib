@@ -43,7 +43,9 @@ function this:mainProc(arg)
     local key = arg
     timer:secFirstBy(key, arg.roundSec, self.entrust, arg, arg.round)
     self:await()
-    ---本轮结算处理
+    ---计算出手顺序
+    ---执行运算处理
+    ---广播本轮结果
 end
 
 return this
