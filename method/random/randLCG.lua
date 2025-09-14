@@ -1,21 +1,12 @@
-local class = reload("class")
-local super = reload("super.basic")
+local math = math 
 local seed = reload("random.seed")
-
 -- LCG算法参数 (使用MINSTD标准参数)
 local a = 48271      -- 乘数
 local m = 2147483647 -- 模数 (2^31-1)
 local c = 0          -- 增量
 
----@class randLCG : super.basic @LCG-随机算法
-local this = class(super)
-
-function this:ctor()
-    super.ctor(self)
-end
-
 ---生成随机数
-function this:rand(arg, min, max)
+return function (arg, min, max)
     -- 更新种子 (LCG核心算法)
     arg.iseed = arg.iseed or seed()
     arg.vseed = (a * arg.iseed + c) % m
@@ -45,5 +36,3 @@ function this:rand(arg, min, max)
         return low + (arg.vseed % range)
     end
 end
-
-return this
