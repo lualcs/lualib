@@ -1,9 +1,12 @@
 local class = reload("class")
-local randomLcg = reload("random.lcg")
-local super = reload("super.basic")
-local movie = reload("battle.movie")
+local other = require("other")
 local timer = reload("single.timer")
 local battles = reload("global.battles")
+local randomLcg = reload("random.lcg")
+local super = reload("super.basic")
+local movie = reload("pulgins.game.single.movie")
+
+
 ---@class cross_battle
 local this = class(super)
 
@@ -36,7 +39,7 @@ end
 
 function this:launch(arg)
     super.launch(self)
-    self:async(self.process, arg)
+    self:async(self.mainProc, arg)
 end
 
 function this:joinACamp(arg, obj)
@@ -71,22 +74,70 @@ function this:forBCamp(callback, that, ...)
     end
 end
 
----战斗处理过程
-function this:process(arg)
-    ---战斗初始处理
-    self:infInit(arg)
-    ---广播战斗开始
-    self:msgStart(arg)
-    ---战斗循环处理
-    arg.round = 0
-    while arg.round <= arg.maxRound do
-        arg.round = arg.round + 1
+function self:isOver(arg)
+    ---判断最大回合数量
+    if arg.round >= arg.maxRound then
+        return true
     end
+
+    ---判断战斗是否超时
+    local now = other.nowsec()
+    if now >= arg.endTime then
+        return true
+    end
+
+    ---判断a阵营是否阵亡
+    if self:isACampDead(arg) then
+        return true
+    end
+
+    ---判断b阵营是否阵亡
+    if self:isBCampDead(arg) then
+        return true
+    end
+
+    return false
 end
 
----@class round_battle_info 回合战斗信息
----@field kind  number @战斗类型
----@field rcnt  number @最大回合
----@field rsec  number @回合间隔
+function this:isCampDead(camp)
+    for _, obj in ipairs(camp) do
+        if obj:isLive() then
+            return false
+        end
+    end
+    return true
+end
+
+function this:isACampDead(arg)
+    return self:isCampDead(arg.acamp)
+end
+
+function this:isBCampDead(arg)
+    return self:isCampDead(arg.bcamp)
+end
+
+---战斗处理过程
+function this:mainProc(arg)
+    ---战斗初始处理
+    ---广播战斗开始
+    ---战斗循环处理
+    arg.round = 0
+    while self:isOver(arg) do
+        arg.round = arg.round + 1
+        movie:mainProc(arg)
+    end
+    self:calcProc(arg)
+end
+
+function this:calcProc(arg)
+    ---结算技能经验
+    self:calcSkillExpProc(arg)
+    ---结算战斗经验
+    self:calcRolesExpProc(arg)
+    ---结算战斗掉落
+    self:calcFallingProc(arg)
+    ---删除战斗
+    self:delete(arg)
+end
 
 return this
