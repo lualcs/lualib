@@ -516,6 +516,10 @@ function this:hmset(key, ...)
     return self:watch(rconver.none)
 end
 
+function this:htset(key, map)
+    return self:hmset(key, self:unhashpack(map))
+end
+
 function this:hexists(key, field)
     local cookid = self:cook()
     hiredisC.hexists(cookid, self._name, key, field)
