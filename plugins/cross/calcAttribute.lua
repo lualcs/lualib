@@ -50,50 +50,40 @@ return function (arg)
     ret.MaxMp = math.floor(((ret.FixVital * 1) + (ret.FixStr * 2) + (ret.FixTough * 2) + (ret.FixQuick * 2) + (ret.FixMagic * 10)) * 0.01) + 20
     ---计算攻击力
     if arg.isPet then
-        ret.FixStr = math.floor((ret.FixVital * 0.2) + (ret.FixStr * 2.7) + (ret.FixTough * 0.3) + (ret.FixQuick * 0.3) + (ret.FixMagic * 0.2) * 0.01) + 20
+        ret.AttackPower = math.floor((ret.FixVital * 0.2) + (ret.FixStr * 2.7) + (ret.FixTough * 0.3) + (ret.FixQuick * 0.3) + (ret.FixMagic * 0.2) * 0.01) + 20
     else
-        ret.FixStr = math.floor((ret.FixVital * 0.1) + (ret.FixStr * 2.0) + (ret.FixTough * 0.2) + (ret.FixQuick * 0.2) + (ret.FixMagic * 0.1) * 0.01) + 20
+        ret.AttackPower = math.floor((ret.FixVital * 0.1) + (ret.FixStr * 2.0) + (ret.FixTough * 0.2) + (ret.FixQuick * 0.2) + (ret.FixMagic * 0.1) * 0.01) + 20
     end
     if arg.AttackRate then
         ret.AttackPower = ret.FixStr * arg.AttackRate // 10000
-    else
-        ret.AttackPower = ret.FixStr
     end
 
     ---计算防御力
     if arg.isPet then
-        ret.FixTough = math.floor((ret.FixVital * 0.2) + (ret.FixStr * 0.3) + (ret.FixTough * 3.0) + (ret.FixQuick * 0.3) + (ret.FixMagic * 0.2) * 0.01) + 20
+        ret.DefencePower = math.floor((ret.FixVital * 0.2) + (ret.FixStr * 0.3) + (ret.FixTough * 3.0) + (ret.FixQuick * 0.3) + (ret.FixMagic * 0.2) * 0.01) + 20
     else
-        ret.FixTough = math.floor((ret.FixVital * 0.1) + (ret.FixStr * 0.2) + (ret.FixTough * 2.0) + (ret.FixQuick * 0.2) + (ret.FixMagic * 0.1) * 0.01) + 20
+        ret.DefencePower = math.floor((ret.FixVital * 0.1) + (ret.FixStr * 0.2) + (ret.FixTough * 2.0) + (ret.FixQuick * 0.2) + (ret.FixMagic * 0.1) * 0.01) + 20
     end
     if arg.DefenceRate then
         ret.DefencePower = ret.FixTough * arg.DefenceRate // 10000
-    else
-        ret.DefencePower = ret.FixTough
     end
 
     ---计算敏捷
-    ret.FixQuick = math.floor(((ret.FixVital * 0.1) + (ret.FixStr * 0.2) + (ret.FixTough * 0.2) + (ret.FixQuick * 2.0) + (ret.FixMagic * 0.1)) * 0.01) + 20
+    ret.Agility = math.floor(((ret.FixVital * 0.1) + (ret.FixStr * 0.2) + (ret.FixTough * 0.2) + (ret.FixQuick * 2.0) + (ret.FixMagic * 0.1)) * 0.01) + 20
     if arg.AgilityRate then
-        ret.Agility = ret.FixQuick * arg.AgilityRate // 10000
-    else
-        ret.Agility = ret.FixQuick
+        ret.Agility = ret.Agility * arg.AgilityRate // 10000
     end
 
     ---计算精神(魔力)
-    ret.FixMagic = math.floor(((ret.FixVital * -0.3) + (ret.FixStr * -0.1) + (ret.FixTough * 0.2) + (ret.FixQuick * -0.1) + (ret.FixMagic * 0.8)) * 0.01) + 100
+    ret.MagicPower = math.floor(((ret.FixVital * -0.3) + (ret.FixStr * -0.1) + (ret.FixTough * 0.2) + (ret.FixQuick * -0.1) + (ret.FixMagic * 0.8)) * 0.01) + 100
     if arg.MagicRate then
-        ret.MagicPower = ret.FixMagic * arg.MagicRate // 10000
-    else
-        ret.MagicPower = ret.FixMagic
+        ret.MagicPower = ret.MagicPower * arg.MagicRate // 10000
     end
 
     ---计算回复
-    arg.FixRecover = math.floor(((ret.FixVital * 0.8) + (ret.FixStr * -0.1) + (ret.FixTough * -0.1) + (ret.FixQuick * 0.2) + (ret.FixMagic * -0.3)) * 0.01) + 100
+    arg.Recovery = math.floor(((ret.FixVital * 0.8) + (ret.FixStr * -0.1) + (ret.FixTough * -0.1) + (ret.FixQuick * 0.2) + (ret.FixMagic * -0.3)) * 0.01) + 100
     if arg.RecoverRate then
-        ret.Recovery = ret.FixRecover * arg.RecoverRate // 10000
-    else
-        ret.Recovery = ret.FixRecover
+        ret.Recovery = ret.Recovery * arg.RecoverRate // 10000
     end
 
     ---计算宠物忠诚度
