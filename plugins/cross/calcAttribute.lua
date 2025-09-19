@@ -148,7 +148,7 @@ return function (arg)
         ---攻击-15%
         old = ret.AttackPower
         ret.AttackPower = old - math.floor(old * 0.15)
-    elseif 3 == lv then 
+    elseif 3 == lv then
         ---闪避-60%
         local old = ret.ModAvoid
         ret.ModAvoid = old - math.floor(old * 0.6)
@@ -158,7 +158,7 @@ return function (arg)
         ---防御-15%
         old = ret.DefencePower
         ret.DefencePower = old - math.floor(old * 0.15)
-    elseif 4 == lv then 
+    elseif 4 == lv then
         ---闪避-100%
         local old = ret.ModAvoid
         ret.ModAvoid = old - math.floor(old * 1)
@@ -234,6 +234,15 @@ end
 
         ---升星数据
         starCore = {
+            Vital = 体力
+            Str = 力量
+            Tough = 强度
+            Quick = 速度
+            Magic = 魔力
+        }
+
+        ---初始能力
+        baseCore = {
             Vital = 体力
             Str = 力量
             Tough = 强度
