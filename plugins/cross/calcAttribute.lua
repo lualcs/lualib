@@ -257,7 +257,28 @@ end
             Tough = 强度
             Quick = 速度
             Magic = 魔力
-        ]
+        }
+
+        ---随机档值
+        randCore = {
+            Vital = 体力
+            Str = 力量
+            Tough = 强度
+            Quick = 速度
+            Magic = 魔力
+        }
+
+        ---已加pb点数
+        useBpCore = {
+            Vital = 体力
+            Str = 力量
+            Tough = 强度
+            Quick = 速度
+            Magic = 魔力
+        }
+
+        ---升级点数
+        levelUpBP = 升级点数
     }
 
     ret = { 最终属性
