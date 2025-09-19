@@ -177,6 +177,13 @@ end
 --[[
 
     arg = {
+
+        ---四维属性
+        earth = 地属性
+        water = 水属性
+        fire = 火属性
+        wind = 风属性
+
         ---基础体质
         Vital = 体力
         Str = 力量
@@ -205,6 +212,12 @@ end
         ---修正属性
         ModLoyalty = 宠物忠诚修正值
         VariableLoyality = 宠物忠诚附加
+        DefenceRate = 防御加成-万分比
+        AttackRate = 攻击加成-万分比
+        AgilityRate = 敏捷加成-万分比
+        MagicRate  = 精神加成-万分比
+        RecoverRate = 回复加成-万分比
+
 
         ---其他属性
         Tribe = 种族
@@ -218,6 +231,10 @@ end
         Adm = 魔攻              0
         Rss = 魔抗              0
         rankRate = 宠物排行加成
+        level = 等级
+        isPet = 是否宠物
+        fixMaxHp = 固定最大血量
+        Injury = 受伤属性
 
     }
 
