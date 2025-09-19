@@ -190,10 +190,6 @@ end
         Tough = 强度
         Quick = 速度
         Magic = 魔力
-        earth = 地属性
-        water = 水属性
-        fire = 火属性
-        wind = 风属性
 
         ---异常属性
         Poison = 中毒
@@ -236,6 +232,32 @@ end
         fixMaxHp = 固定最大血量
         Injury = 受伤属性
 
+        ---升星数据
+        starCore = {
+            Vital = 体力
+            Str = 力量
+            Tough = 强度
+            Quick = 速度
+            Magic = 魔力
+        }
+
+        ---道具档值
+        itemCore = {
+            Vital = 体力
+            Str = 力量
+            Tough = 强度
+            Quick = 速度
+            Magic = 魔力
+        }
+
+        ---词条档值
+        entryCore = {
+            Vital = 体力
+            Str = 力量
+            Tough = 强度
+            Quick = 速度
+            Magic = 魔力
+        ]
     }
 
     ret = { 最终属性

@@ -1,4 +1,4 @@
----宠物固定0~4 种随机范围
+---宠物固定0~4 种随机范围 
 local paramRT = {
     { -20, 20 },
     { -30, 30 },
@@ -14,3 +14,26 @@ return function (arg)
 
 
 end
+
+--[[CHAR_PetLevelUp
+    能力值 = {-CHAR_SAVE_ALLOCPOINT
+        ---洗档
+    }
+
+    宠物附加档值 = {-CHAR_PET_PETALLOCPOINT
+        ---升星
+    }
+
+    宠物初始星级 = {-CHAR_PET_PETRANDPOINT
+        ---升星
+    }
+
+    宠物道具档值 = {-CHAR_PET_IGEARS
+    }
+
+    宠物词条档值 = {
+    }
+
+    宠物升级模式 = {-CHAR_PET_LEVELUPRANDOMPATTERN 0~4
+    }
+]]
