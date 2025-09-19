@@ -60,9 +60,9 @@ return function (arg)
 
     ---计算防御力
     if arg.isPet then
-        ret.DefencePower = math.floor((ret.FixVital * 0.2) + (ret.FixStr * 0.3) + (ret.FixTough * 3.0) + (ret.FixQuick * 0.3) + (ret.FixMagic * 0.2) * 0.01) + 20
+        ret.DefencePower = math.floor(((ret.FixVital * 0.2) + (ret.FixStr * 0.3) + (ret.FixTough * 3.0) + (ret.FixQuick * 0.3) + (ret.FixMagic * 0.2)) * 0.01) + 20
     else
-        ret.DefencePower = math.floor((ret.FixVital * 0.1) + (ret.FixStr * 0.2) + (ret.FixTough * 2.0) + (ret.FixQuick * 0.2) + (ret.FixMagic * 0.1) * 0.01) + 20
+        ret.DefencePower = math.floor(((ret.FixVital * 0.1) + (ret.FixStr * 0.2) + (ret.FixTough * 2.0) + (ret.FixQuick * 0.2) + (ret.FixMagic * 0.1)) * 0.01) + 20
     end
     if arg.DefenceRate then
         ret.DefencePower = ret.FixTough * arg.DefenceRate // 10000
