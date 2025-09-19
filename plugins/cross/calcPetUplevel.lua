@@ -16,6 +16,10 @@ return function (arg)
 end
 
 --[[CHAR_PetLevelUp
+
+    初始能力值 = {-CHAR_SAVE_BASEALLOCPOINT
+    }
+
     能力值 = {-CHAR_SAVE_ALLOCPOINT
         ---洗档
     }
