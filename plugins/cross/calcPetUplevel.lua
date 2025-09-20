@@ -1,3 +1,4 @@
+local calcAttribute = reload("plugins.cross.calcAttribute")
 ---宠物固定0~4 种随机范围 
 local paramRT = {
     { -20, 20 },
@@ -12,7 +13,10 @@ return function (arg)
         assert(false, "not pet")
     end
 
+    ---计算机升级属性
 
+
+    return calcAttribute(arg)
 end
 
 --[[CHAR_PetLevelUp
