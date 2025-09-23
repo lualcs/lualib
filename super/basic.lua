@@ -59,7 +59,7 @@ end
 
 ---异步回调
 function this:coback(arg, ...)
-    return arg.co(...)
+    arg.co(...)
 end
 
 ---延迟调用
