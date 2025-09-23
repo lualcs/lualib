@@ -517,7 +517,7 @@ function this:hmset(key, ...)
 end
 
 function this:htset(key, map)
-    return self:hmset(key, self:unhashpack(map))
+    return self:hset(key, self:unhashpack(map))
 end
 
 function this:hexists(key, field)
