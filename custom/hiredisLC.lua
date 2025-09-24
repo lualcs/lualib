@@ -517,6 +517,9 @@ function this:hmset(key, ...)
 end
 
 function this:htset(key, map)
+    if (not map) or (not next(map)) then 
+        return 
+    end
     return self:hset(key, self:unhashpack(map))
 end
 
