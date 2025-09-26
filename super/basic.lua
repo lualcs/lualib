@@ -62,6 +62,11 @@ function this:coback(arg, ...)
     arg.co(...)
 end
 
+---数据回调
+function this:codata(data, key, ret)
+    data[key] = ret
+end
+
 ---延迟调用
 function this:codelay(arg, ms)
     local delay = reload("timer.delayms")
