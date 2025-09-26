@@ -84,6 +84,21 @@ function this:cofork(arg)
     arg.co = nil
 end
 
+---协程计数
+function this:copush(arg)
+    local counter = arg.counter or 0
+    arg.counter = counter + 1
+end
+
+---协程确认
+function this:confirm(arg)
+    local counter = arg.counter or 0
+    arg.counter = counter - 1
+    if 1 == counter then
+        self:coback(arg)
+    end
+end
+
 function this:reload()
 end
 
