@@ -7,7 +7,7 @@ return function ()
             while true do
                 ---协程执行处理
                 local func, self, arg = coroutine.yield(true)
-                func(self, arg)
+                func(self, arg, table.unpack(arg.ls))
                 ---协程执行回收
                 if self and arg then
                     ---协程结束
