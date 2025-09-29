@@ -46,9 +46,10 @@ function this:source(data)
 end
 
 ---异步调用
-function this:async(func, arg)
+function this:async(func, arg, ...)
     local co = cowork()
     arg.co = co
+    arg.ls = { ... }
     co(func, self, arg)
 end
 
