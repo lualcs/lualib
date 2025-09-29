@@ -5,6 +5,7 @@ local default = reload("table.default.table")
 local cowork = reload("thread.work")
 local cofork = reload("thread.fork")
 local objecs = reload("global.objecs")
+local delay = reload("timer.delayms")
 
 ---@class super.basic @super.basic类
 local this = class()
@@ -46,11 +47,13 @@ function this:source(data)
 end
 
 ---异步调用
-function this:async(func, arg, ...)
+function this:async(func, carg, ...)
     local co = cowork()
-    arg.co = co
-    arg.ls = { ... }
-    co(func, self, arg)
+    carg.co = co
+    local ls = { self, carg, ... }
+    ls.self = self 
+    ls.carg = carg
+    co(func, ls)
 end
 
 ---等待恢复
@@ -59,8 +62,8 @@ function this:await(...)
 end
 
 ---异步回调
-function this:coback(arg, ...)
-    arg.co(...)
+function this:coback(carg, ...)
+    carg.co(...)
 end
 
 ---数据回调
@@ -69,34 +72,33 @@ function this:codata(data, key, ret)
 end
 
 ---延迟调用
-function this:codelay(arg, ms)
-    local delay = reload("timer.delayms")
-    delay(self, arg, ms)
+function this:codelay(carg, ms)
+    delay(self, carg, ms)
     self:await()
 end
 
 ---协程结束
-function this:coexit(arg)
+function this:coexit(carg)
 end
 
 ---回收协程
-function this:cofork(arg)
-    cofork(arg.co)
-    arg.co = nil
+function this:cofork(carg)
+    cofork(carg.co)
+    carg.co = nil
 end
 
 ---协程计数
-function this:copush(arg)
-    local counter = arg.counter or 0
-    arg.counter = counter + 1
+function this:copush(carg)
+    local counter = carg.counter or 0
+    carg.counter = counter + 1
 end
 
 ---协程确认
-function this:confirm(arg)
-    local counter = arg.counter or 0
-    arg.counter = counter - 1
+function this:confirm(carg)
+    local counter = carg.counter or 0
+    carg.counter = counter - 1
     if 1 == counter then
-        self:coback(arg)
+        self:coback(carg)
     end
 end
 
