@@ -1,5 +1,5 @@
 local delt = reload("delt")
----获取一个协程准备工作
+local cofork = reload("thread.fork")
 local codile = reload("global.codile")
 return function ()
     local co = table.remove(codile)
@@ -17,6 +17,9 @@ return function ()
                     self:coexit(carg)
                     ---协程回收
                     self:cofork(carg)
+                else
+                    ---协程回收
+                    cofork(carg)
                 end
                 delt(list)
             end
