@@ -5,7 +5,6 @@ local default = reload("table.default.table")
 local cowork = reload("thread.work")
 local cofork = reload("thread.fork")
 local objecs = reload("global.objecs")
-local delay = reload("timer.delayms")
 
 ---@class super.basic @super.basic类
 local this = class()
@@ -51,7 +50,7 @@ function this:async(func, carg, ...)
     local co = cowork()
     carg.co = co
     local ls = { self, carg, ... }
-    ls.self = self 
+    ls.self = self
     ls.carg = carg
     co(func, ls)
 end
@@ -73,6 +72,8 @@ end
 
 ---延迟调用
 function this:codelay(carg, ms)
+    ---暂时只能放这里加载-不然死循环
+    local delay = reload("timer.delayms")
     delay(self, carg, ms)
     self:await()
 end
