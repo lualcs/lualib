@@ -1,10 +1,11 @@
-local delt = reload("delt")
 local cofork = reload("thread.fork")
 local codile = reload("global.codile")
-return function ()
+return function()
+    ---暂时不能放上面
+    local delt = reload("delt")
     local co = table.remove(codile)
     if not co then
-        co = coroutine.wrap(function ()
+        co = coroutine.wrap(function()
             while true do
                 ---协程执行处理
                 local func, list = coroutine.yield(true)
