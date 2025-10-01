@@ -89,7 +89,7 @@ function this:cofork(carg)
 end
 
 ---协程计数
-function this:copush(carg)
+function this:comark(carg)
     local counter = carg.counter or 0
     carg.counter = counter + 1
 end
@@ -100,6 +100,14 @@ function this:confirm(carg)
     carg.counter = counter - 1
     if 1 == counter then
         self:coback(carg)
+    end
+end
+
+---延后确认
+function this:codefer(carg)
+    self:comark(carg)
+    return function ()
+        self:confirm(carg)
     end
 end
 

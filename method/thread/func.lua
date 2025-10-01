@@ -23,6 +23,29 @@ local function codelay(carg, ms)
     carg:await()
 end
 
+---异步标记
+local function comark(carg)
+    local counter = carg.counter or 0
+    carg.counter = counter + 1
+end
+
+---异步确认
+local function confirm(carg)
+    local counter = carg.counter or 0
+    carg.counter = counter - 1
+    if 1 == counter then
+        carg:coback()
+    end
+end
+
+---延后确认
+local function codefer(carg)
+    carg:comark()
+    return function ()
+        carg:confirm()
+    end
+end
+
 return function (func, ...)
     local co = cowork()
     local carg = newt()
@@ -31,5 +54,8 @@ return function (func, ...)
     carg.coback = coback
     carg.codata = codata
     carg.codelay = codelay
+    carg.comark = comark
+    carg.confirm = confirm
+    carg.codefer = codefer
     co(func, { carg, ... })
 end
