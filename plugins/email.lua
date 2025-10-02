@@ -113,10 +113,7 @@ function this:launch(carg)
         todo = clist.new(),
         lmt = 99
     }
-    self:proc(carg)
-end
 
-function this:proc(carg)
     ---生成邮件redis全局key
     local zone = midws.rdb._r.zone
     carg.arg.globalKey = string.format("global:hash:%d:data", zone)   ---全服杂项数据
