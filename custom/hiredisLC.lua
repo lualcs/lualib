@@ -927,9 +927,9 @@ function this:onekey(fpath, key, ...)
     return self:eval(fpath, 1, key, ...)
 end
 
-function this:await(arg)
+function this:await(carg)
     self:type("")
-    (super.coback, self, arg)
+    (super.coback, self, carg)
     return super.await(self)
 end
 
