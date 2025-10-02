@@ -25,11 +25,11 @@ function this:launch(carg)
     local key = string.format("global:hash:%d:data", midws.rdb._r.zone)
     midws.rdb.hget(key, "sqllog:globalSort", carg.coback, carg)
     local str = carg:await()
-    self.bath = tonumber(str) or 0
+    self.cid = tonumber(str) or 0
 
     ---生成宠物日志-批量插入
     self.pet = batlog(insert, "tbl_log_pet", {
-        bath = 1,   ---批量标识
+        cookid = 1, ---批量标识
         mapid = 2,  ---地图ID
         x = 3,      ---坐标X
         y = 4,      ---坐标Y
@@ -49,7 +49,7 @@ function this:launch(carg)
 
     ---生成道具日志-批量插入
     self.item = batlog(insert, "tbl_log_item", {
-        bath = 1,   ---批量标识
+        cookid = 1, ---批量标识
         mapid = 2,  ---地图ID
         x = 3,      ---坐标X
         y = 4,      ---坐标Y
@@ -72,7 +72,7 @@ function this:launch(carg)
 
     ---生成货币日志-批量插入
     self.money = batlog(insert, "tbl_log_money", {
-        bath = 1,   ---批量标识
+        cookid = 1, ---批量标识
         mapid = 2,  ---地图ID
         x = 3,      ---坐标X
         y = 4,      ---坐标Y
@@ -90,28 +90,29 @@ function this:launch(carg)
     })
 end
 
-function this:ready()
-    local old = self.bath
-    self.bath = old + 1
+---更新凭证标识
+function this:cookid()
+    local old = self.cid
+    self.cid = old + 1
     local now = other.nowsec()
     self.date = sec2date(now)
 
     ---更新批量标识
     local key = string.format("global:hash:%d:data", midws.rdb._r.zone)
-    midws.rdb.hset(key, "sqllog:globalSort", self.bath)
+    midws.rdb.hset(key, "sqllog:globalSort", self.cid)
 end
 
 function this:charArgs(ch)
     local args = newt()
-    table.insert(args, self.bath) ---批量标识
-    table.insert(args, ch.mapid)  ---地图ID
-    table.insert(args, ch.x)      ---坐标X
-    table.insert(args, ch.y)      ---坐标Y
-    table.insert(args, ch.z)      ---坐标Z
-    table.insert(args, ch.d)      ---方向
-    table.insert(args, ch.cdkey)  ---归属玩家
-    table.insert(args, ch.level)  ---玩家等级
-    table.insert(args, ch.name)   ---玩家名称
+    table.insert(args, self.cid) ---批量标识
+    table.insert(args, ch.mapid) ---地图ID
+    table.insert(args, ch.x)     ---坐标X
+    table.insert(args, ch.y)     ---坐标Y
+    table.insert(args, ch.z)     ---坐标Z
+    table.insert(args, ch.d)     ---方向
+    table.insert(args, ch.cdkey) ---归属玩家
+    table.insert(args, ch.level) ---玩家等级
+    table.insert(args, ch.name)  ---玩家名称
     return args
 end
 
