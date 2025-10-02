@@ -28,7 +28,11 @@ function this:setting(prefix)
     return spdlog.set(self._cobj, prefix, isdebug)
 end
 
-function this:launch(fid)
+function this:launch()
+end
+
+function this:syslog(fid)
+    ---系统日志-关联给c++的日志
     spdlog.run(self._name, self._cobj, fid, level.err)
 end
 

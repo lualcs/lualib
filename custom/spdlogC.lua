@@ -13,7 +13,13 @@ function this:ctor(name, prefix)
 end
 
 function this:launch()
-    super.launch(self, self._log)
+    super.launch(self)
+    self:syslog()
+end
+
+function this:syslog()
+    ---默认第一个创建的日志为系统日志
+    super.syslog(self, self._log)
 end
 
 ---跟踪日志
