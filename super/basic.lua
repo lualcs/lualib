@@ -1,7 +1,6 @@
 local class = reload("class")
 local clone = reload("table.opt.clone")
 local source = reload("table.opt.source")
-local default = reload("table.default.table")
 local cowork = reload("thread.work")
 local cofork = reload("thread.fork")
 local objecs = reload("global.objecs")
@@ -11,10 +10,16 @@ local this = class()
 
 ---构造函数
 function this:ctor()
-    ---信号表信息<函数名字,对象列表>
-    ---@type table<string,any[]>
-    self._signals = default({}, true)
-    objecs[self] = true
+    ---标识自增
+    local id = objecs.id or 0
+    id = id + 1
+    objecs.id = id
+
+    ---对象注册
+    local map = objecs.map
+    map[id] = self
+    ---记录标识
+    self.id = id
 end
 
 ---初始数据
@@ -31,7 +36,10 @@ end
 
 --垃圾回收
 function this:gcback()
-    objecs[self] = nil
+    ---一处对象引用
+    local id = self.id
+    local map = objecs.map
+    map[id] = nil
 end
 
 ---数据拷贝
