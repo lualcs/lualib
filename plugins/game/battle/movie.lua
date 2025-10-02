@@ -40,7 +40,7 @@ function this:mainProc(arg)
     ---本轮初始化
     arg.bt:for2Camp(self.clearWork, self, arg)
     ---本轮超托管
-    local key = arg
+    local key = string.format("battle_move:%d", arg.id)
     timer:secFirstBy(key, arg.roundSec, self.entrust, arg, arg.round)
     self:await()
     ---计算出手顺序
