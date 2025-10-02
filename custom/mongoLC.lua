@@ -157,4 +157,15 @@ function this:gets(collection, data)
     return self:watch(treply.gets)
 end
 
+function this:empty()
+    local cookid = self:cook()
+    mongoC.empty(cookid, self._name)
+    return self:watch(treply.sour)
+end
+
+function this:await(carg)
+    self:empty()(self.coback, self, carg)
+    super.await(self, carg)
+end
+
 return this

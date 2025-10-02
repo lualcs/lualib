@@ -209,4 +209,10 @@ function this:use(sql)
     return self:watch(false)
 end
 
+function this:await(carg)
+    local sql = "show databases;"
+    self:show(sql)(self.coback, self, carg)
+    super.await(self, carg)
+end
+
 return this
