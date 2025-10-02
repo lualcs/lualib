@@ -37,6 +37,37 @@ function this:entrust(arg, round)
     self:coback(arg)
 end
 
+---灵敏比较函数
+local function compareDex(a, b)
+    return a.dex > b.dex
+end
+
+---收集灵敏数据
+function this:sortDexs(arg, camp, obj)
+    table.insert(arg.dex, {
+        obj = obj,
+        dex = obj:getDex()
+    })
+end
+
+---计算出手顺序
+function this:sortShot(arg)
+    arg.dex = {}
+    arg.bt:for2Camp(self.sortDexs, self, arg)
+    table.sort(arg.dex, compareDex)
+end
+
+---计算本轮操作
+function this:execShot(arg)
+    for _, v in ipairs(arg.dex) do
+        v.obj:shop(arg)
+    end
+end
+
+---广播本轮结构
+function this:broadcastShot(arg)
+end
+
 function this:mainProc(arg)
     ---本轮初始化
     arg.bt:for2Camp(self.clearWork, self, arg)
@@ -46,8 +77,11 @@ function this:mainProc(arg)
     timer:secFirstBy(key, arg.roundSec, self.entrust, arg, arg.round)
     self:await()
     ---计算出手顺序
+    self:sortShot(arg)
     ---执行运算处理
+    self:execShot(arg)
     ---广播本轮结果
+    self:broadcastShot(arg)
 end
 
 return this
