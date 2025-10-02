@@ -100,9 +100,9 @@ function this:uuid()
     return uuid
 end
 
-function this:launch()
+function this:launch(carg)
     super.launch(self)
-    self:async(self.int, {
+    carg.arg = {
         server = {              ---全服邮件
             hash = {},          ---邮件数据
             list = clist.new(), ---邮件列表
@@ -112,40 +112,41 @@ function this:launch()
         ---待处理邮件
         todo = clist.new(),
         lmt = 99
-    })
+    }
+    self:proc(carg)
 end
 
-function this:int(arg)
+function this:proc(carg)
     ---生成邮件redis全局key
     local zone = midws.rdb._r.zone
-    arg.globalKey = string.format("global:hash:%d:data", zone)   ---全服杂项数据
-    arg.selistKey = string.format("email:zsort:%d:server", zone) ---全服邮件列表key
-    arg.seinfokey = string.format("email:hash:%d:server", zone)  ---全服邮件数据key
-    arg.readerKey = string.format("email:hash:%d:reader", zone)  ---玩家已读全服邮件
+    carg.arg.globalKey = string.format("global:hash:%d:data", zone)   ---全服杂项数据
+    carg.arg.selistKey = string.format("email:zsort:%d:server", zone) ---全服邮件列表key
+    carg.arg.seinfokey = string.format("email:hash:%d:server", zone)  ---全服邮件数据key
+    carg.arg.readerKey = string.format("email:hash:%d:reader", zone)  ---玩家已读全服邮件
 
     ---获取全服邮件自增标识
-    local key = arg.globalKey
+    local key = carg.arg.globalKey
     midws.rdb:hget(key, "email-server-globalSort")(self.coback, self, arg)
     local sort = self:await()
-    arg.globalSort = tonumber(sort) or 1
+    carg.arg.globalSort = tonumber(sort) or 1
 
     ---读取全服邮件列表集合
-    key = arg.selistKey
+    key = carg.arg.selistKey
     midws.rdb:zrange(key, 0, -1)(self.coback, self, arg)
     local selist = self:await()
-    key = arg.seinfokey
+    key = carg.arg.seinfokey
 
     ---读取全服邮件数据
     local function semailCallback(uuid, str)
-        arg.server.hash[uuid] = arg.pb:decode("pbEmail", str)
-        arg.server.list:push_back(uuid)
+        carg.arg.server.hash[uuid] = carg.arg.pb:decode("pbEmail", str)
+        carg.arg.server.list:push_back(uuid)
     end
     for _, uuid in ipairs(selist) do
         midws.rdb:hget(key, uuid)(semailCallback, uuid)
     end
     ---等待执行完成
-    midws.rdb:await(arg)
-    self._arg = arg
+    midws.rdb:await(carg.arg)
+    self._arg = carg.arg
 
     ---小时回调处理
     timer:hourEver(1, function ()
@@ -157,8 +158,8 @@ function this:int(arg)
     end)
 end
 
-function this:login(co, cdkey)
-    local arg = {
+function this:login(carg, cdkey)
+    carg.arg = {
         cdkey = cdkey,
         reder = nil,                ---已阅邮件
         temps = {},                 ---临时数据
@@ -168,7 +169,7 @@ function this:login(co, cdkey)
             list = clist.new(),     ---邮件列表
         },
         player = {
-            dtime = timer:nowsec(), ---离线邮件最大过期时间
+            dtime = timer:nowsec(), ---在线邮件最大过期时间
             hash = {},              ---邮件数据
             list = clist.new(),     ---邮件列表
         },
@@ -176,61 +177,63 @@ function this:login(co, cdkey)
 
     ---加载已阅全服邮件标识
     local key = self._arg.readerKey
-    midws.rdb:hget(key, cdkey)(self.coback, self, arg)
+    midws.rdb:hget(key, cdkey)(carg.coback, carg)
     local reder = self:await()
-    arg.reder = tonumber(reder) or 0
+    carg.arg.reder = tonumber(reder) or 0
 
     ---加载角色离线邮件列表
     key = key_offline_zsort(cdkey)
-    arg.offlineListKey = key
-    arg.rdb:zrange(key, 0, -1)(self.coback, self, arg)
+    carg.arg.offlineListKey = key
+    carg.arg.rdb:zrange(key, 0, -1)(carg.coback, carg)
     local list = self:await()
 
     ---加载角色离线邮件数据
-    local function offlinecallback(arg, uuid, str)
+    local function offlinecallback(uuid, str)
         uuid = tonumber(uuid)
-        local email = arg.pb:decode("pbEmail", str)
-        local dtime = arg.offline.dtime
-        arg.offline.dtime = math.max(dtime, email.dtime)
-        arg.offline.hash[uuid] = email
-        arg.offline.list.push_back(uuid)
+        local email = carg.arg.pb:decode("pbEmail", str)
+        local dtime = carg.arg.offline.dtime
+        carg.arg.offline.dtime = math.max(dtime, email.dtime)
+        carg.arg.offline.hash[uuid] = email
+        carg.arg.offline.list.push_back(uuid)
     end
     key = key_offline_hash(cdkey)
-    arg.offlineHashKey = key
+    carg.arg.offlineHashKey = key
     for idx, uuid in ipairs(list) do
         ---加载邮件数据
-        arg.rdb:hget(key, uuid)(offlinecallback, arg, uuid)
+        carg.arg.rdb:hget(key, uuid)(offlinecallback, uuid)
     end
+    midws.rdb:await(carg)
 
     ---读取角色在线邮件列表
     local key = key_player_zsort(cdkey)
-    arg.playerListKey = key
-    arg.rdb:zrange(key, 0, -1)(self.coback, self, arg)
+    carg.arg.playerListKey = key
+    carg.arg.rdb:zrange(key, 0, -1)(carg.coback, carg)
     list = self:await()
 
     ---读取角色在线邮件数据
-    local function emailCallback(arg, uuid, pack)
+    local function emailCallback(uuid, pack)
         uuid = tonumber(uuid)
         local email = midws.lpb.decode("pbEmail", pack)
 
-        local dtime = arg.player.dtime
-        arg.player.dtime = math.max(dtime, email.dtime)
-        arg.player.hash[uuid] = email
-        arg.player.list.push_back(uuid)
+        local dtime = carg.arg.player.dtime
+        carg.arg.player.dtime = math.max(dtime, email.dtime)
+        carg.arg.player.hash[uuid] = email
+        carg.arg.player.list.push_back(uuid)
     end
     local key = key_player_hash(cdkey)
     for _, uuid in ipairs(list) do
-        arg.rdb:hget(key, uuid)(emailCallback, arg, uuid)
+        carg.arg.rdb:hget(key, uuid)(emailCallback, uuid)
     end
 
     ---等待执行完成
-    midws.rdb:await(arg)
+    midws.rdb:await(carg)
     ---邮件登录完成
-    self._arg.player[arg.cdkey] = arg
+    self._arg.player[carg.arg.cdkey] = carg.arg
     ---角色定时回调
-    arg.secTimerId = timer:secEver(3, function ()
-        self:playerTick(arg)
+    carg.arg.secTimerId = timer:secEver(3, function ()
+        self:playerTick(carg.arg)
     end)
+    carg.arg = nil
 end
 
 ---小时定时回调
@@ -511,16 +514,15 @@ function this:zoneEmail(larg)
     ---生成邮件唯一标识
     larg.uuid = self:uuid()
 
-    local rdb = arg.rdb
     ---保存全服邮件列表
     local key = arg.selistKey
-    rdb:zadd(key, arg.uuid, arg.uuid)
-    rdb:evalsha("expireatMax", 2, key, larg.dtime)
+    midws.rdb:zadd(key, arg.uuid, arg.uuid)
+    midws.rdb:evalsha("expireatMax", 2, key, larg.dtime)
     ---保存全服邮件数据
     key = arg.seinfokey
     local pack = arg.pb:encode("pbEmail", larg)
-    rdb:hset(key, arg.uuid, pack)
-    rdb:evalsha("expireatMax", 2, key, larg.dtime)
+    midws.rdb:hset(key, arg.uuid, pack)
+    midws.rdb:evalsha("expireatMax", 2, key, larg.dtime)
     ---数据保存到内存
     arg.server.hash[arg.uuid] = larg
     arg.server.list.push_back(arg.uuid)
