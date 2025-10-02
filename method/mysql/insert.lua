@@ -73,8 +73,12 @@ local function generic(tname, tfields)
     local tflist = akeys(tfields, newt())
     local fcount = #tflist
     local sfields = table.concat(tflist, ',')
-    local appendf = function(...) return insert(tname, sfields, fcount, ...) end
-    local concatf = function() return concat(tname, sfields) end
+    local function appendf(...)
+        return insert(tname, sfields, fcount, ...)
+    end
+    local function concatf()
+        return concat(tname, sfields)
+    end
     return appendf, concatf
 end
 
