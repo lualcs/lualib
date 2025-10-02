@@ -101,6 +101,7 @@ function this:uuid()
 end
 
 function this:launch()
+    super.launch(self)
     self:async(self.int, {
         server = {              ---全服邮件
             hash = {},          ---邮件数据
