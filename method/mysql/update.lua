@@ -5,7 +5,7 @@ local delt = reload("delt")
 local cache = newt()
 
 ---插入函数
-local function uinsert(tname, sfields, fcount, ...)
+local function uinsert(tname, sfields, ...)
     ---集合
     local map = cache[tname] or newt()
     cache[tname] = map
@@ -31,7 +31,6 @@ local function uinsert(tname, sfields, fcount, ...)
         end
         table.insert(args, arg)
     end
-    assert(#args == fcount, "参数数量不匹配")
     local strarg = table.concat(args, ',')
     table.insert(list, '(')
     table.insert(list, strarg)
@@ -41,7 +40,7 @@ local function uinsert(tname, sfields, fcount, ...)
 end
 
 ---完成联合
-local function concat(tname, sfields, tflist, kcount)
+local function concat(tname, sfields, tflist)
     ---集合
     local map = cache[tname] or newt()
     cache[tname] = map
@@ -54,9 +53,7 @@ local function concat(tname, sfields, tflist, kcount)
     table.remove(list)
     table.insert(list, "\non duplicate key update \n")
     local flen = #tflist
-    assert(kcount <= flen, "参数数量不能大于字段数量")
-    assert(kcount > 0, "参数数量不能为0")
-    for i = kcount + 1, flen do
+    for i = 1, flen do
         local field = tflist[i]
         table.insert(list, field)
         table.insert(list, '=values(')
@@ -73,19 +70,17 @@ end
 ---生成函数
 ---@param tname string 表名
 ---@param tfields string[] 字段表
----@param kcount number 参数数量
 ---@return function appendf(...) 追加函数
 ---@return function concatf() 完成联合函数
-local function generic(tname, tfields, kcount)
+local function generic(tname, tfields)
     local tflist = akeys(tfields, newt())
     local fcount = #tflist
     local sfields = table.concat(tflist, ',')
-    kcount = kcount or 1
     local function appendf(...)
         return uinsert(tname, sfields, fcount, ...)
     end
     local function concatf()
-        return concat(tname, sfields, tflist, kcount)
+        return concat(tname, sfields, tflist, fcount)
     end
     return appendf, concatf
 end

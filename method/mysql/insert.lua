@@ -66,7 +66,7 @@ end
 
 ---生成函数
 ---@param tname string 表名
----@param tfields string[] 字段表
+---@param tfields table<string,number> 字段表{[name] = sort}
 ---@return function appendf(...) 插入函数
 ---@return function concatf() 完成联合函数
 local function generic(tname, tfields)

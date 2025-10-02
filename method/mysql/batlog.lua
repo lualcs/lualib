@@ -1,18 +1,19 @@
-local insert = require("mysql.insert")
 local timer = require("single.timer")
+local midws = reload("global.midws")
 
 ---批量写入日志
-return function (mdb, tname, tfields)
-    local appendf, concatf = insert(tname, tfields)
+return function (generic, tname, tfields)
+    ---生产执行函数
+    local appendf, concatf = generic(tname, tfields)
     local lognums = 0
 
     ---缓存数据入库
-    local function logs(mdb)
+    local function logs()
         local sql = concatf()
         if not sql then
             return
         end
-        mdb:insert(sql)
+        midws.mdb:insert(sql)
         lognums = 0
     end
 
@@ -24,7 +25,7 @@ return function (mdb, tname, tfields)
             logs()
         else
             ---更新定时
-            timer:secFirstBy(tname, 1, logs, mdb)
+            timer:secFirstBy(tname, 1, logs)
         end
     end
 end
