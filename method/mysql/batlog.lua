@@ -24,7 +24,7 @@ return function (mdb, tname, tfields)
             logs()
         else
             ---更新定时
-            timer:minuteFirstBy(tname, 1, logs, mdb)
+            timer:secFirstBy(tname, 1, logs, mdb)
         end
     end
 end
