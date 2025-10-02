@@ -29,7 +29,7 @@ function this:launch(carg)
 
     ---生成宠物日志-批量插入
     self.pet = batlog(insert, "tbl_log_pet", {
-        cookid = 1, ---批量标识
+        cid = 1,    ---批量标识
         mapid = 2,  ---地图ID
         x = 3,      ---坐标X
         y = 4,      ---坐标Y
@@ -49,7 +49,7 @@ function this:launch(carg)
 
     ---生成道具日志-批量插入
     self.item = batlog(insert, "tbl_log_item", {
-        cookid = 1, ---批量标识
+        cid = 1,    ---批量标识
         mapid = 2,  ---地图ID
         x = 3,      ---坐标X
         y = 4,      ---坐标Y
@@ -72,7 +72,7 @@ function this:launch(carg)
 
     ---生成货币日志-批量插入
     self.money = batlog(insert, "tbl_log_money", {
-        cookid = 1, ---批量标识
+        cid = 1,    ---批量标识
         mapid = 2,  ---地图ID
         x = 3,      ---坐标X
         y = 4,      ---坐标Y
