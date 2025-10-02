@@ -1,8 +1,6 @@
 local class = reload("class")
 local other = require("other")
-local timer = reload("single.timer")
 local battles = reload("global.battles")
-local randomLcg = reload("random.lcg")
 local super = reload("super.basic")
 local movie = reload("pulgins.game.single.movie")
 
@@ -12,6 +10,7 @@ local this = class(super)
 
 ---对象释放
 function this:gcback()
+    super.gcback(self)
     local arg = self.arg
     arg.battle = nil
     battles.map[arg.id] = nil

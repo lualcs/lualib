@@ -1,6 +1,7 @@
 local class = reload("class")
 local super = reload("super.basic")
 local timer = reload("single.timer")
+local randLcg = reload("random.lcg")
 
 local this = class(super)
 
