@@ -40,9 +40,12 @@ end
 ---延后确认
 local function codefer(carg)
     carg:comark()
-    return function ()
-        carg:confirm()
+    if not carg.defer then
+        function carg.defer()
+            carg:confirm()
+        end
     end
+    return carg.defer
 end
 
 return function (func, ...)
